@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meridian Bank – Net banking</title>
+<meta name="claude:search" content="A banking web app front end built with only HTML and CSS. It has a sign-in screen, a dashboard with account balances and a passbook-style transaction ledger, a money transfer form, and a loans page with repayment schedule. Looks like an internet banking portal; switches views without JavaScript.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF2F1;--surface:#fff;--ink:#14262A;--muted:#566B6F;--line:#D3DEDC;--pine:#0E4B4F;--on-pine:#fff;--accent:#8A5A0B;--accent-bg:#FBF0D9;--credit:#0F7B4B;--debit:#B3342B;--focus:#1B6FD1;
+--serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1B1D;--surface:#142A2D;--ink:#E6F0EE;--muted:#9DB3B0;--line:#254247;--pine:#1F6F74;--accent:#E5B64F;--accent-bg:#3A3016;--credit:#5FD59C;--debit:#F28B82;--focus:#7FB4FF}}
+:root[data-theme="dark"]{--bg:#0D1B1D;--surface:#142A2D;--ink:#E6F0EE;--muted:#9DB3B0;--line:#254247;--pine:#1F6F74;--accent:#E5B64F;--accent-bg:#3A3016;--credit:#5FD59C;--debit:#F28B82;--focus:#7FB4FF}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.2;margin:0}
+h1{font-size:2rem}h2{font-size:1.35rem}h3{font-size:1.1rem}
+p{margin:0}
+.r{position:absolute;opacity:0;pointer-events:none}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100dvh}
+nav{background:var(--pine);color:var(--on-pine);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.brand{font:500 1.35rem var(--serif);padding:0 12px 20px}
+nav label{display:block;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--on-pine);opacity:.8}
+nav label:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav .out{margin-top:auto;border-top:1px solid rgba(255,255,255,.25);border-radius:0 0 8px 8px;padding-top:14px}
+main{padding:32px clamp(16px,4vw,48px);min-width:0}
+.view{display:none}
+#v-login:checked ~ .shell .login,#v-dash:checked ~ .shell .dash,#v-pay:checked ~ .shell .pay,#v-loan:checked ~ .shell .loan{display:block}
+#v-login:checked ~ .shell{grid-template-columns:1fr}
+#v-login:checked ~ .shell nav{display:none}
+#v-dash:checked ~ .shell label[for=v-dash],#v-pay:checked ~ .shell label[for=v-pay],#v-loan:checked ~ .shell label[for=v-loan]{background:rgba(255,255,255,.16);opacity:1;font-weight:600}
+.r:focus-visible ~ .shell label{outline:0}
+#v-login:focus-visible ~ .shell label[for=v-login],#v-dash:focus-visible ~ .shell label[for=v-dash],#v-pay:focus-visible ~ .shell label[for=v-pay],#v-loan:focus-visible ~ .shell label[for=v-loan]{outline:2px solid var(--focus);outline-offset:2px}
+a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.head p{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
+.btn{display:inline-block;background:var(--pine);color:var(--on-pine);border:0;border-radius:8px;padding:12px 20px;font:600 1rem var(--sans);cursor:pointer;text-align:center}
+.btn:hover{filter:brightness(1.12)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--ink);filter:none}
+.fields{display:grid;gap:16px}
+.two{grid-template-columns:1fr 1fr}
+.f{display:grid;gap:6px}
+.f span{font-size:.9rem;font-weight:500}
+.f small{color:var(--muted);font-size:.85rem}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+input:focus,select:focus{border-color:var(--pine)}
+.login{min-height:calc(100dvh - 64px)}
+.lg{display:grid;grid-template-columns:1.1fr 1fr;max-width:960px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.lg .side{background:var(--pine);color:var(--on-pine);padding:48px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.lg .side h1{font-size:2.4rem}
+.lg .side p{opacity:.85;max-width:32ch}
+.lg form{padding:48px 40px;display:grid;gap:18px;align-content:center}
+.bal{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-bottom:24px}
+.bal .big{background:var(--pine);color:var(--on-pine);border-radius:12px;padding:28px}
+.bal .big .n{font:500 clamp(2.2rem,5vw,3.2rem)/1.1 var(--serif);margin:10px 0 6px;letter-spacing:-.01em}
+.bal .big p{opacity:.85;font-size:.9rem}
+.bal .panel p.k{color:var(--muted);font-size:.9rem}
+.bal .panel .n{font:500 1.7rem/1.2 var(--serif);margin:8px 0 4px}
+.tag{display:inline-block;background:var(--accent-bg);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:600}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{font:600 .85rem var(--sans);color:var(--muted);text-align:left;padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th.n,td.n{text-align:right}
+td.cr{color:var(--credit)}td.dr{color:var(--debit)}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.ledger td:first-child,.ledger th:first-child{border-right:1px solid var(--line)}
+.split{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:start}
+ol.flow{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:0}
+ol.flow li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding-bottom:18px;position:relative}
+ol.flow li::before{content:counter(s);counter-increment:s;width:28px;height:28px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-weight:600;display:grid;place-items:center;font-size:.85rem}
+ol.flow{counter-reset:s}
+ol.flow li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+ol.flow b{display:block;font-weight:600}
+ol.flow span{color:var(--muted);font-size:.92rem}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;width:38%;background:var(--pine)}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;gap:12px;flex-wrap:wrap}
+.stack{display:grid;gap:24px}
+@media (max-width:860px){
+.shell{grid-template-columns:1fr}
+nav{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px}
+.brand{padding:0 12px 0 0;flex:1 0 100%}
+nav .out{margin:0;border:0;padding:10px 12px}
+.bal,.split,.lg{grid-template-columns:1fr}
+.lg .side,.lg form{padding:32px 24px}
+.two{grid-template-columns:1fr}
+h1{font-size:1.7rem}
+}
+</style>
+</head>
+<body>
+<input class="r" type="radio" name="v" id="v-login" aria-label="Sign in page" checked>
+<input class="r" type="radio" name="v" id="v-dash" aria-label="Dashboard">
+<input class="r" type="radio" name="v" id="v-pay" aria-label="Transfer money">
+<input class="r" type="radio" name="v" id="v-loan" aria-label="Loans">
+
+<div class="shell">
+<nav aria-label="Main">
+<div class="brand">Meridian Bank</div>
+<label for="v-dash">Dashboard</label>
+<label for="v-pay">Transfer money</label>
+<label for="v-loan">Loans</label>
+<label for="v-login" class="out">Sign out</label>
+</nav>
+
+<main>
+<section class="view login" aria-label="Sign in">
+<div class="lg">
+<div class="side">
+<div class="brand" style="padding:0">Meridian Bank</div>
+<div>
+<h1>Your money, in plain view.</h1>
+<p style="margin-top:14px">Check balances, move money and track loans from one place.</p>
+</div>
+<p style="font-size:.85rem">Meridian never asks for your password or OTP by phone or email.</p>
+</div>
+<form onsubmit="return false">
+<h2>Sign in to net banking</h2>
+<label class="f"><span>Customer ID</span><input type="text" placeholder="e.g. 70418293" autocomplete="username"></label>
+<label class="f"><span>Password</span><input type="password" placeholder="Enter your password" autocomplete="current-password"></label>
+<label class="f"><span>One-time password</span><input type="text" inputmode="numeric" placeholder="6-digit code" maxlength="6"><small>We send the code to your registered mobile number.</small></label>
+<label for="v-dash" class="btn" role="button">Sign in</label>
+</form>
+</div>
+</section>
+
+<section class="view dash" aria-label="Dashboard">
+<div class="head">
+<div><h1>Good morning, Anita</h1><p>Thursday, 17 December 2026</p></div>
+<label for="v-pay" class="btn" role="button">Send money</label>
+</div>
+<div class="bal">
+<div class="big"><p>Savings account · 4821</p><div class="n">₹1,24,560.00</div><p>Available balance</p></div>
+<div class="panel"><p class="k">Current account · 9034</p><div class="n">₹3,48,200.50</div><span class="tag">Active</span></div>
+<div class="panel"><p class="k">Home loan outstanding</p><div class="n">₹4,12,000</div><span class="tag">EMI due 5 Jan</span></div>
+</div>
+<div class="panel">
+<div class="head" style="margin-bottom:12px"><h2>Passbook</h2><p>Savings account 4821, latest entries</p></div>
+<div class="scroll">
+<table class="ledger">
+<thead><tr><th>Date</th><th>Particulars</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr></thead>
+<tbody>
+<tr><td>16 Dec</td><td>UPI to Rohan Mehta</td><td class="n dr">2,500.00</td><td class="n"></td><td class="n">1,24,560.00</td></tr>
+<tr><td>15 Dec</td><td>Salary, Kestrel Labs</td><td class="n"></td><td class="n cr">68,000.00</td><td class="n">1,27,060.00</td></tr>
+<tr><td>14 Dec</td><td>NEFT to Sunita Patil</td><td class="n dr">15,000.00</td><td class="n"></td><td class="n">59,060.00</td></tr>
+<tr><td>12 Dec</td><td>Electricity bill, MSEDCL</td><td class="n dr">1,840.00</td><td class="n"></td><td class="n">74,060.00</td></tr>
+<tr><td>10 Dec</td><td>Cash deposit, Palghar branch</td><td class="n"></td><td class="n cr">20,000.00</td><td class="n">75,900.00</td></tr>
+<tr><td>08 Dec</td><td>Home loan EMI</td><td class="n dr">28,400.00</td><td class="n"></td><td class="n">55,900.00</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="view pay" aria-label="Transfer money">
+<div class="head"><div><h1>Transfer money</h1><p>Funds leave your account only after every check passes.</p></div></div>
+<div class="split">
+<form class="panel fields" onsubmit="return false">
+<label class="f"><span>From account</span><select><option>Savings · 4821 · ₹1,24,560.00</option><option>Current · 9034 · ₹3,48,200.50</option></select></label>
+<div class="fields two">
+<label class="f"><span>Recipient name</span><input type="text" placeholder="As on their bank account"></label>
+<label class="f"><span>Recipient account number</span><input type="text" inputmode="numeric" placeholder="Account number"></label>
+</div>
+<div class="fields two">
+<label class="f"><span>IFSC code</span><input type="text" placeholder="e.g. MRDN0001204"></label>
+<label class="f"><span>Amount (₹)</span><input type="text" inputmode="decimal" placeholder="0.00"></label>
+</div>
+<div class="fields two">
+<label class="f"><span>Transfer mode</span><select><option>IMPS · instant, up to ₹5,00,000</option><option>NEFT · settles in batches</option><option>RTGS · ₹2,00,000 and above</option></select></label>
+<label class="f"><span>Remarks</span><input type="text" placeholder="Optional note"></label>
+</div>
+<div><button class="btn" type="button">Review transfer</button></div>
+</form>
+<div class="panel">
+<h3>What happens when you confirm</h3>
+<ol class="flow">
+<li><div><b>Accounts are locked</b><span>Both accounts are held so no other payment can use the same balance.</span></div></li>
+<li><div><b>Checks run</b><span>We verify funds, daily limit, account status and fraud signals.</span></div></li>
+<li><div><b>Debit and credit</b><span>Your account is debited and the recipient’s is credited together.</span></div></li>
+<li><div><b>Receipt sent</b><span>You get an SMS and a receipt. A failed check cancels the transfer and nothing is charged.</span></div></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="view loan" aria-label="Loans">
+<div class="head"><div><h1>Loans</h1><p>Track repayments or apply for a new loan.</p></div></div>
+<div class="stack">
+<div class="panel">
+<div class="head" style="margin-bottom:0"><div><h2>Home loan · HL-20931</h2><p>₹6,60,000 sanctioned at 8.6% for 5 years</p></div><span class="tag">On track</span></div>
+<div class="bar" role="img" aria-label="38 percent repaid"><i></i></div>
+<div class="meta"><span>₹2,48,000 repaid (38%)</span><span>₹4,12,000 outstanding</span></div>
+<div class="scroll" style="margin-top:20px">
+<table>
+<thead><tr><th>Due date</th><th class="n">EMI</th><th class="n">Principal</th><th class="n">Interest</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>8 Dec 2026</td><td class="n">28,400</td><td class="n">22,600</td><td class="n">5,800</td><td class="cr">Paid</td></tr>
+<tr><td>5 Jan 2027</td><td class="n">28,400</td><td class="n">22,760</td><td class="n">5,640</td><td>Upcoming</td></tr>
+<tr><td>5 Feb 2027</td><td class="n">28,400</td><td class="n">22,920</td><td class="n">5,480</td><td>Upcoming</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<form class="panel fields" onsubmit="return false">
+<h2>Apply for a new loan</h2>
+<div class="fields two">
+<label class="f"><span>Loan type</span><select><option>Personal loan</option><option>Home loan</option><option>Vehicle loan</option><option>Education loan</option></select></label>
+<label class="f"><span>Amount needed (₹)</span><input type="text" inputmode="numeric" placeholder="e.g. 3,00,000"></label>
+</div>
+<div class="fields two">
+<label class="f"><span>Repayment period</span><select><option>12 months</option><option>24 months</option><option>36 months</option><option>60 months</option></select></label>
+<label class="f"><span>Disburse to</span><select><option>Savings · 4821</option><option>Current · 9034</option></select><small>We review your request within 2 working days.</small></label>
+</div>
+<div><button class="btn" type="button">Apply for loan</button></div>
+</form>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>
